@@ -17,3 +17,10 @@ My mum lives in India and I live in the US. A world clock tells me her time, not
 
 ## Run it
 Open `index.html` in a browser. That's it.
+
+
+## Copyright
+
+© 2026 Sayali Sheode. All rights reserved.
+
+This code is not licensed for reuse. You may view it on GitHub, but you may not copy, modify or redistribute it without written permission.
