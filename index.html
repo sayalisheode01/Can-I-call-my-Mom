@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can I call Mum?</title>
+<meta name="claude:search" content="A one-question tool that tells you whether now is a good time to call your mum in another time zone. It shows her local time, what she is probably doing, and the next good calling window. Warm marigold colors, a big yes or no answer. Like a world clock that knows someone's daily routine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1a17,#f6efe6);--soft:light-dark(#6b625a,#b8ab9d);--line:light-dark(#ece4da,#2e2622);--gold:#f2a516;--goldt:light-dark(#fde7b8,#4a3612);--plum:#4b2340;--panel:light-dark(#faf6f0,#211a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:800}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{padding:34px 0 30px;transition:background .4s,color .4s}
+#hero.good{background:var(--gold);color:#1d1a17}
+#hero.ok{background:var(--goldt);color:var(--ink)}
+#hero.no{background:var(--plum);color:#f6efe6}
+#q{font-size:17px;font-weight:600;opacity:.8;margin:0 0 6px}
+#ans{font-size:clamp(40px,9vw,64px)}
+#doing{font-size:20px;margin:10px 0 0}
+#times{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+#times div{font-size:15px;opacity:.85}
+#times b{display:block;font-size:30px;line-height:1.1;opacity:1}
+</style>
+<header id="hero" class="ok">
+  <div class="wrap">
+    <p id="q">Can I call Mum right now?</p>
+    <h1 id="ans">Checking…</h1>
+    <p id="doing"></p>
+    <div id="times">
+      <div>Her time<b id="herT">–</b></div>
+      <div>Your time<b id="youT">–</b></div>
+      <div>She is ahead by<b id="gapT">–</b></div>
+    </div>
+  </div>
+</header>
+
+<style>
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;margin-bottom:10px}
+.big{font-size:30px;font-weight:800;line-height:1.15}
+.sub{color:var(--soft);font-size:15px}
+</style>
+<main class="wrap">
+  <section>
+    <h2>Next good window</h2>
+    <div class="big" id="win">–</div>
+    <div class="sub" id="winSub"></div>
+  </section>
+
+
+<style>
+details{padding:22px 0 40px}
+summary{cursor:pointer;font-weight:800;font-size:22px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+label{display:block;font-size:14px;color:var(--soft)}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 44px;gap:6px;margin-bottom:6px;align-items:center}
+.row button,.btn{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.btn{padding:0 16px;font-weight:600}
+h3{margin:20px 0 4px;font-size:18px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.row .lab{grid-column:1/-1}.row select{grid-column:1/3}}
+</style>
+  <details id="set">
+    <summary>Settings and Mum's routine</summary>
+    <div class="grid">
+      <div><label for="name">Who you're calling</label><input id="name"></div>
+      <div><label for="herTz">Her time zone</label><input id="herTz" list="tzs"></div>
+      <div><label for="youTz">Your time zone</label><input id="youTz" list="tzs"></div>
+    </div>
+    <datalist id="tzs"><option>Asia/Kolkata</option><option>America/Los_Angeles</option><option>America/Denver</option><option>America/Chicago</option><option>America/New_York</option><option>Europe/London</option><option>Asia/Dubai</option><option>Australia/Sydney</option></datalist>
+    <h3>When you're free</h3>
+    <div class="grid">
+      <div><label for="wake">You're up from</label><input id="wake" type="time"></div>
+      <div><label for="sleep">Until</label><input id="sleep" type="time"></div>
+      <div><label for="ws">Work starts</label><input id="ws" type="time"></div>
+      <div><label for="we">Work ends</label><input id="we" type="time"></div>
+    </div>
+    <label><input type="checkbox" id="wkd"> Work on weekdays only</label>
+    <h3>Her day (her local time)</h3>
+    <p class="sub">These are guesses to start from. Change them to match her real day. Anything not listed counts as "might be busy".</p>
+    <div id="rows"></div>
+    <button class="btn" id="add">Add a block</button>
+    <button class="btn" id="reset">Reset to defaults</button>
+    <p class="sub">Saved only in this browser.</p>
+  </details>
+</main>
+
+<script>
+{
+const DEF={name:"Mum",herTz:"Asia/Kolkata",youTz:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles",wake:"07:00",sleep:"23:30",ws:"09:00",we:"17:00",wkd:true,
+blocks:[["Sleeping","22:30","06:00","no"],["Morning prayers and chai","06:00","07:30","ok"],["Breakfast, relaxed","07:30","09:30","good"],["Housework and errands","09:30","13:00","ok"],["Lunch","13:00","14:00","no"],["Afternoon nap","14:00","15:30","no"],["Evening tea, free","15:30","18:00","good"],["Evening prayers","18:00","19:00","ok"],["Free, TV time","19:00","20:30","good"],["Dinner","20:30","21:30","no"],["Winding down","21:30","22:30","ok"]]};
+const KEY="callmum.v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=window.claude?.hot?.data?.S||S||structuredClone(DEF);
+window.claude?.hot?.snapshot?.(()=>({S}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+(m||0)};
+const tzOk=tz=>{try{new Intl.DateTimeFormat("en",{timeZone:tz});return true}catch(e){return false}};
+const fmts={};
+function parts(d,tz){
+  const f=fmts[tz]||(fmts[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",weekday:"short",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}));
+  const o={};for(const p of f.formatToParts(d))o[p.type]=p.value;
+  return{y:+o.year,mo:+o.month,d:+o.day,h:+o.hour%24,m:+o.minute,wd:o.weekday,mod:(+o.hour%24)*60+ +o.minute};
+}
+function offset(d,tz){const p=parts(d,tz);const t=Math.floor(d.getTime()/60000)*60000;return Math.round((Date.UTC(p.y,p.mo-1,p.d,p.h,p.m)-t)/60000)}
+const gapOf=d=>offset(d,S.herTz)-offset(d,S.youTz);
+const inRange=(x,s,e)=>s<e?x>=s&&x<e:x>=s||x<e;
+function her(d){const m=parts(d,S.herTz).mod;for(const b of S.blocks)if(inRange(m,mins(b[1]),mins(b[2])))return{label:b[0],st:b[3]};return{label:"Not sure, maybe busy",st:"ok"}}
+function youFree(d){const p=parts(d,S.youTz);if(!inRange(p.mod,mins(S.wake),mins(S.sleep)))return false;
+  const wk=!["Sat","Sun"].includes(p.wd);if((!S.wkd||wk)&&inRange(p.mod,mins(S.ws),mins(S.we)))return false;return true}
+const tf=(d,tz)=>d.toLocaleTimeString("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"});
+const df=(d,tz)=>d.toLocaleDateString("en-US",{timeZone:tz,weekday:"short"});
+const gapTxt=g=>{const a=Math.abs(g);return`${Math.floor(a/60)}h${a%60?" "+a%60+"m":""}`};
+const dur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)}h ${m%60?m%60+"m":""}`.trim()};
+const ANS={good:"Yes, call now",ok:"Okay, but she might be busy",no:"Not now"};
+
+function render(){
+  if(!tzOk(S.herTz)||!tzOk(S.youTz)){$("ans").textContent="Check the time zones in settings";return}
+  const now=new Date();const h=her(now);const free=youFree(now);const n=S.name||"Mum";
+  $("q").textContent=`Can I call ${n} right now?`;
+  $("hero").className=h.st;$("ans").textContent=ANS[h.st];
+  $("doing").textContent=`She's probably: ${h.label.toLowerCase()}.${free?"":" (You're marked busy right now.)"}`;
+  $("herT").textContent=`${tf(now,S.herTz)} ${df(now,S.herTz)}`;$("youT").textContent=`${tf(now,S.youTz)} ${df(now,S.youTz)}`;
+  const g=gapOf(now);$("gapT").textContent=g<0?`behind ${gapTxt(g)}`:gapTxt(g);
+  // 24h of 15-min slots
+  const t0=new Date(Math.floor(now.getTime()/9e5)*9e5);const slots=[];
+  for(let i=0;i<96;i++){const d=new Date(t0.getTime()+i*9e5);slots.push({d,st:her(d).st,free:youFree(d)})}
+  const find=want=>{let a=-1;for(let i=0;i<96;i++){const ok=slots[i].free&&slots[i].st===want;if(ok&&a<0)a=i;if(!ok&&a>=0)return[a,i];}return a>=0?[a,96]:null};
+  const w=find("good")||find("ok");
+  if(!w){$("win").textContent="No overlap in the next 24 hours";$("winSub").textContent="Try changing your free hours or her routine.";}
+  else{const s=slots[w[0]].d,e=new Date(t0.getTime()+w[1]*9e5);
+    $("win").textContent=`${w[0]===0?"Now":tf(s,S.youTz)} to ${tf(e,S.youTz)} your time`;
+    $("winSub").textContent=`That's ${tf(s,S.herTz)} to ${tf(e,S.herTz)} for her${w[0]?`, in ${dur(s-now)}`:""}.${slots[w[0]].st==="ok"?" No perfect slot today, so this one she might be busy.":""}`}
+}
+
+function form(){
+  for(const k of["name","herTz","youTz","wake","sleep","ws","we"])$(k).value=S[k];$("wkd").checked=S.wkd;
+  $("rows").innerHTML=S.blocks.map((b,i)=>`<div class="row">
+   <input class="lab" id="b${i}l" aria-label="What she's doing" value="${esc(b[0])}">
+   <input type="time" id="b${i}s" aria-label="From" value="${esc(b[1])}">
+   <input type="time" id="b${i}e" aria-label="To" value="${esc(b[2])}">
+   <select id="b${i}t" aria-label="Good time to call?">${[["good","Good time"],["ok","Might be busy"],["no","Don't call"]].map(([v,l])=>`<option value="${v}"${b[3]===v?" selected":""}>${l}</option>`).join("")}</select>
+   <button data-del="${i}" aria-label="Remove">✕</button></div>`).join("");
+}
+$("set").addEventListener("input",e=>{const id=e.target.id;
+  if(id in S&&id!=="blocks"){S[id]=e.target.type==="checkbox"?e.target.checked:e.target.value}
+  const m=id.match(/^b(\d+)([lset])$/);if(m){S.blocks[+m[1]]["lset".indexOf(m[2])]=e.target.value}
+  if(/^(wake|sleep|ws|we)$|^b\d+[se]$/.test(id)&&!e.target.value)return;
+  save();render()});
+$("set").addEventListener("click",e=>{const d=e.target.dataset.del;
+  if(d!==undefined){S.blocks.splice(+d,1)}else if(e.target.id==="add"){S.blocks.push(["New block","12:00","13:00","ok"])}else if(e.target.id==="reset"){S=structuredClone(DEF)}else return;
+  save();form();render()});
+form();render();setInterval(render,30000);
+}
+</script>
+</body>
+</html>
