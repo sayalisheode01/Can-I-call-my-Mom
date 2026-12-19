@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can I call Mum?</title>
-<meta name="claude:search" content="A one-question tool that tells you whether now is a good time to call your mum in another time zone. It shows her local time, what she is probably doing, and the next good calling window. Warm marigold colors, a big yes or no answer. Like a world clock that knows someone's daily routine.">
+<meta name="description" content="Is now a good time to call your mum in another time zone? Pick her city and her kind of day, and get a yes, maybe or not now, plus the next good window.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -16,12 +16,33 @@ h1,h2{line-height:1.05;margin:0;font-weight:800}
 button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
+/* first-visit setup */
+#setup{padding:34px 0 48px}
+#setup .kick{font-weight:600;color:var(--soft);margin:0 0 6px}
+#setup h1{font-size:clamp(34px,7vw,52px);margin-bottom:26px}
+.step{margin-bottom:28px}
+.step h2{font-size:22px;margin-bottom:10px}
+#citySearch{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:18px}
+#cityList{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+#cityList button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+#cityList button:hover{background:var(--panel)}
+#cityList .t{color:var(--soft);font-size:15px;white-space:nowrap}
+#picked{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--goldt)}
+#picked b{font-size:20px}
+.link{background:none;border:0;padding:6px 0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.preset{text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.preset b{display:block;font-size:20px}
+.preset span{color:var(--soft);font-size:15px}
+.preset[aria-pressed=true]{border-color:var(--gold);background:var(--goldt)}
+#go{min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--gold);color:#1d1a17;font-weight:800;font-size:19px;cursor:pointer}
+#go:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--soft);font-size:15px;margin:12px 0 0}
+
+/* answer */
 #hero{padding:34px 0 30px;transition:background .4s,color .4s}
 #hero.good{background:var(--gold);color:#1d1a17}
 #hero.ok{background:var(--goldt);color:var(--ink)}
@@ -32,35 +53,13 @@ button,input,select{font:inherit;font-size:16px}
 #times{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
 #times div{font-size:15px;opacity:.85}
 #times b{display:block;font-size:30px;line-height:1.1;opacity:1}
-</style>
-<header id="hero" class="ok">
-  <div class="wrap">
-    <p id="q">Can I call Mum right now?</p>
-    <h1 id="ans">Checking…</h1>
-    <p id="doing"></p>
-    <div id="times">
-      <div>Her time<b id="herT">–</b></div>
-      <div>Your time<b id="youT">–</b></div>
-      <div>She is ahead by<b id="gapT">–</b></div>
-    </div>
-  </div>
-</header>
-
-<style>
+#editTop{margin-top:14px;color:inherit}
 section{padding:26px 0;border-bottom:1px solid var(--line)}
-h2{font-size:24px;margin-bottom:10px}
+section h2{font-size:24px;margin-bottom:10px}
 .big{font-size:30px;font-weight:800;line-height:1.15}
 .sub{color:var(--soft);font-size:15px}
-</style>
-<main class="wrap">
-  <section>
-    <h2>Next good window</h2>
-    <div class="big" id="win">–</div>
-    <div class="sub" id="winSub"></div>
-  </section>
 
-
-<style>
+/* settings */
 details{padding:22px 0 40px}
 summary{cursor:pointer;font-weight:800;font-size:22px;min-height:44px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
@@ -73,14 +72,63 @@ input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
 h3{margin:20px 0 4px;font-size:18px}
 @media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.row .lab{grid-column:1/-1}.row select{grid-column:1/3}}
 </style>
+</head>
+<body>
+
+<div id="setup" class="wrap" hidden>
+  <p class="kick">Takes 10 seconds</p>
+  <h1>Let's find a good time to call Mum.</h1>
+
+  <div class="step">
+    <h2>1. Where does she live?</h2>
+    <div id="pickBox">
+      <label for="citySearch">Search any city or country</label>
+      <input id="citySearch" type="search" autocomplete="off" placeholder="e.g. Pune, London, Manila" aria-controls="cityList">
+      <ul id="cityList" aria-label="Matching cities"></ul>
+    </div>
+    <div id="picked" hidden><span>📍 <b id="pickedName"></b> <span id="pickedTime" class="sub"></span></span><button class="link" id="changeCity" type="button">Change</button></div>
+  </div>
+
+  <div class="step">
+    <h2>2. What's her day like?</h2>
+    <div class="presets" id="presets"></div>
+    <p class="note">These are starting points. You can fine-tune her day afterwards.</p>
+  </div>
+
+  <button id="go" type="button" disabled>Can I call her?</button>
+  <p class="note" id="youNote"></p>
+</div>
+
+<div id="app" hidden>
+<header id="hero" class="ok">
+  <div class="wrap">
+    <p id="q">Can I call Mum right now?</p>
+    <h1 id="ans">Checking…</h1>
+    <p id="doing"></p>
+    <div id="times">
+      <div>Her time<b id="herT">–</b></div>
+      <div>Your time<b id="youT">–</b></div>
+      <div>She is ahead by<b id="gapT">–</b></div>
+    </div>
+    <button class="link" id="editTop" type="button">Edit her day</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Next good window</h2>
+    <div class="big" id="win">–</div>
+    <div class="sub" id="winSub"></div>
+  </section>
+
   <details id="set">
-    <summary>Settings and Mum's routine</summary>
+    <summary>Settings and Mum's day</summary>
+    <h3>Her city</h3>
+    <p><b id="cityNow"></b> <button class="link" id="changeSetup" type="button">Change city or kind of day</button></p>
     <div class="grid">
-      <div><label for="name">Who you're calling</label><input id="name"></div>
-      <div><label for="herTz">Her time zone</label><input id="herTz" list="tzs"></div>
       <div><label for="youTz">Your time zone</label><input id="youTz" list="tzs"></div>
     </div>
-    <datalist id="tzs"><option>Asia/Kolkata</option><option>America/Los_Angeles</option><option>America/Denver</option><option>America/Chicago</option><option>America/New_York</option><option>Europe/London</option><option>Asia/Dubai</option><option>Australia/Sydney</option></datalist>
+    <datalist id="tzs"></datalist>
     <h3>When you're free</h3>
     <div class="grid">
       <div><label for="wake">You're up from</label><input id="wake" type="time"></div>
@@ -90,28 +138,52 @@ h3{margin:20px 0 4px;font-size:18px}
     </div>
     <label><input type="checkbox" id="wkd"> Work on weekdays only</label>
     <h3>Her day (her local time)</h3>
-    <p class="sub">These are guesses to start from. Change them to match her real day. Anything not listed counts as "might be busy".</p>
+    <p class="sub">Change these to match her real day. Anything not listed counts as "might be busy".</p>
     <div id="rows"></div>
-    <button class="btn" id="add">Add a block</button>
-    <button class="btn" id="reset">Reset to defaults</button>
+    <button class="btn" id="add" type="button">Add a block</button>
+    <button class="btn" id="restart" type="button">Start over</button>
     <p class="sub">Saved only in this browser.</p>
   </details>
 </main>
+</div>
 
 <script>
 {
-const DEF={name:"Mum",herTz:"Asia/Kolkata",youTz:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles",wake:"07:00",sleep:"23:30",ws:"09:00",we:"17:00",wkd:true,
-blocks:[["Sleeping","22:30","06:00","no"],["Morning prayers and chai","06:00","07:30","ok"],["Breakfast, relaxed","07:30","09:30","good"],["Housework and errands","09:30","13:00","ok"],["Lunch","13:00","14:00","no"],["Afternoon nap","14:00","15:30","no"],["Evening tea, free","15:30","18:00","good"],["Evening prayers","18:00","19:00","ok"],["Free, TV time","19:00","20:30","good"],["Dinner","20:30","21:30","no"],["Winding down","21:30","22:30","ok"]]};
 const KEY="callmum.v1";
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=window.claude?.hot?.data?.S||S||structuredClone(DEF);
-window.claude?.hot?.snapshot?.(()=>({S}));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+(m||0)};
+const youTzDefault=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
+
+/* Her kind of day. Times are her local time. */
+const PRESETS={
+ early:{name:"Early bird",desc:"Up by 5:30, asleep by 9",blocks:[["Sleeping","21:00","05:30","no"],["Getting up","05:30","06:30","ok"],["Slow morning","06:30","09:00","good"],["Busy with the day","09:00","12:30","ok"],["Lunch and a rest","12:30","14:30","no"],["Afternoon","14:30","17:00","good"],["Dinner","17:00","18:30","no"],["Quiet evening","18:30","20:00","good"],["Winding down","20:00","21:00","ok"]]},
+ regular:{name:"Regular",desc:"Up around 6:30, asleep by 10:30",blocks:[["Sleeping","22:30","06:30","no"],["Getting up","06:30","08:00","ok"],["Breakfast","08:00","09:30","good"],["Busy with the day","09:30","12:30","ok"],["Lunch","12:30","13:30","no"],["Afternoon","13:30","17:00","ok"],["Free before dinner","17:00","19:00","good"],["Dinner","19:00","20:00","no"],["Relaxing","20:00","21:30","good"],["Winding down","21:30","22:30","ok"]]},
+ owl:{name:"Night owl",desc:"Up around 8:30, up past midnight",blocks:[["Sleeping","00:30","08:30","no"],["Slow start","08:30","10:00","ok"],["Late breakfast","10:00","11:30","good"],["Busy with the day","11:30","14:00","ok"],["Lunch","14:00","15:00","no"],["Afternoon","15:00","18:00","good"],["Dinner","18:00","19:30","no"],["Relaxing","19:30","23:00","good"],["Late night","23:00","00:30","ok"]]}
+};
+
+/* Cities people search for, mapped to time zones. All other IANA zones are added below. */
+const CITY_TXT=`Mumbai|India|Asia/Kolkata;Delhi|India|Asia/Kolkata;New Delhi|India|Asia/Kolkata;Bengaluru|India|Asia/Kolkata;Bangalore|India|Asia/Kolkata;Pune|India|Asia/Kolkata;Hyderabad|India|Asia/Kolkata;Chennai|India|Asia/Kolkata;Kolkata|India|Asia/Kolkata;Ahmedabad|India|Asia/Kolkata;Jaipur|India|Asia/Kolkata;Kochi|India|Asia/Kolkata;Lucknow|India|Asia/Kolkata;Nagpur|India|Asia/Kolkata;Indore|India|Asia/Kolkata;Chandigarh|India|Asia/Kolkata;Goa|India|Asia/Kolkata;Surat|India|Asia/Kolkata;Karachi|Pakistan|Asia/Karachi;Lahore|Pakistan|Asia/Karachi;Islamabad|Pakistan|Asia/Karachi;Dhaka|Bangladesh|Asia/Dhaka;Kathmandu|Nepal|Asia/Kathmandu;Colombo|Sri Lanka|Asia/Colombo;Thimphu|Bhutan|Asia/Thimphu;Malé|Maldives|Indian/Maldives;Kabul|Afghanistan|Asia/Kabul;Beijing|China|Asia/Shanghai;Shanghai|China|Asia/Shanghai;Shenzhen|China|Asia/Shanghai;Guangzhou|China|Asia/Shanghai;Chengdu|China|Asia/Shanghai;Hong Kong|Hong Kong|Asia/Hong_Kong;Macau|Macau|Asia/Macau;Taipei|Taiwan|Asia/Taipei;Tokyo|Japan|Asia/Tokyo;Osaka|Japan|Asia/Tokyo;Seoul|South Korea|Asia/Seoul;Busan|South Korea|Asia/Seoul;Singapore|Singapore|Asia/Singapore;Kuala Lumpur|Malaysia|Asia/Kuala_Lumpur;Bangkok|Thailand|Asia/Bangkok;Jakarta|Indonesia|Asia/Jakarta;Bali|Indonesia|Asia/Makassar;Manila|Philippines|Asia/Manila;Cebu|Philippines|Asia/Manila;Ho Chi Minh City|Vietnam|Asia/Ho_Chi_Minh;Hanoi|Vietnam|Asia/Ho_Chi_Minh;Phnom Penh|Cambodia|Asia/Phnom_Penh;Yangon|Myanmar|Asia/Yangon;Vientiane|Laos|Asia/Vientiane;Ulaanbaatar|Mongolia|Asia/Ulaanbaatar;Dubai|United Arab Emirates|Asia/Dubai;Abu Dhabi|United Arab Emirates|Asia/Dubai;Doha|Qatar|Asia/Qatar;Riyadh|Saudi Arabia|Asia/Riyadh;Jeddah|Saudi Arabia|Asia/Riyadh;Kuwait City|Kuwait|Asia/Kuwait;Manama|Bahrain|Asia/Bahrain;Muscat|Oman|Asia/Muscat;Tehran|Iran|Asia/Tehran;Baghdad|Iraq|Asia/Baghdad;Jerusalem|Israel|Asia/Jerusalem;Tel Aviv|Israel|Asia/Jerusalem;Amman|Jordan|Asia/Amman;Beirut|Lebanon|Asia/Beirut;Damascus|Syria|Asia/Damascus;Istanbul|Turkey|Europe/Istanbul;Ankara|Turkey|Europe/Istanbul;Tashkent|Uzbekistan|Asia/Tashkent;Almaty|Kazakhstan|Asia/Almaty;Baku|Azerbaijan|Asia/Baku;Tbilisi|Georgia|Asia/Tbilisi;Yerevan|Armenia|Asia/Yerevan;Moscow|Russia|Europe/Moscow;Saint Petersburg|Russia|Europe/Moscow;Novosibirsk|Russia|Asia/Novosibirsk;Vladivostok|Russia|Asia/Vladivostok;London|United Kingdom|Europe/London;Manchester|United Kingdom|Europe/London;Birmingham|United Kingdom|Europe/London;Edinburgh|United Kingdom|Europe/London;Leicester|United Kingdom|Europe/London;Dublin|Ireland|Europe/Dublin;Paris|France|Europe/Paris;Berlin|Germany|Europe/Berlin;Munich|Germany|Europe/Berlin;Frankfurt|Germany|Europe/Berlin;Amsterdam|Netherlands|Europe/Amsterdam;Brussels|Belgium|Europe/Brussels;Luxembourg|Luxembourg|Europe/Luxembourg;Madrid|Spain|Europe/Madrid;Barcelona|Spain|Europe/Madrid;Lisbon|Portugal|Europe/Lisbon;Rome|Italy|Europe/Rome;Milan|Italy|Europe/Rome;Zurich|Switzerland|Europe/Zurich;Geneva|Switzerland|Europe/Zurich;Vienna|Austria|Europe/Vienna;Stockholm|Sweden|Europe/Stockholm;Oslo|Norway|Europe/Oslo;Copenhagen|Denmark|Europe/Copenhagen;Helsinki|Finland|Europe/Helsinki;Reykjavik|Iceland|Atlantic/Reykjavik;Warsaw|Poland|Europe/Warsaw;Prague|Czechia|Europe/Prague;Budapest|Hungary|Europe/Budapest;Athens|Greece|Europe/Athens;Bucharest|Romania|Europe/Bucharest;Sofia|Bulgaria|Europe/Sofia;Kyiv|Ukraine|Europe/Kyiv;Belgrade|Serbia|Europe/Belgrade;Zagreb|Croatia|Europe/Zagreb;Riga|Latvia|Europe/Riga;Vilnius|Lithuania|Europe/Vilnius;Tallinn|Estonia|Europe/Tallinn;Minsk|Belarus|Europe/Minsk;Canary Islands|Spain|Atlantic/Canary;Lagos|Nigeria|Africa/Lagos;Abuja|Nigeria|Africa/Lagos;Nairobi|Kenya|Africa/Nairobi;Cairo|Egypt|Africa/Cairo;Johannesburg|South Africa|Africa/Johannesburg;Cape Town|South Africa|Africa/Johannesburg;Durban|South Africa|Africa/Johannesburg;Accra|Ghana|Africa/Accra;Addis Ababa|Ethiopia|Africa/Addis_Ababa;Casablanca|Morocco|Africa/Casablanca;Algiers|Algeria|Africa/Algiers;Tunis|Tunisia|Africa/Tunis;Dar es Salaam|Tanzania|Africa/Dar_es_Salaam;Kampala|Uganda|Africa/Kampala;Kigali|Rwanda|Africa/Kigali;Dakar|Senegal|Africa/Dakar;Kinshasa|DR Congo|Africa/Kinshasa;Luanda|Angola|Africa/Luanda;Harare|Zimbabwe|Africa/Harare;Lusaka|Zambia|Africa/Lusaka;Khartoum|Sudan|Africa/Khartoum;Port Louis|Mauritius|Indian/Mauritius;New York|United States|America/New_York;Boston|United States|America/New_York;Washington, D.C.|United States|America/New_York;Philadelphia|United States|America/New_York;Atlanta|United States|America/New_York;Miami|United States|America/New_York;Detroit|United States|America/Detroit;Chicago|United States|America/Chicago;Dallas|United States|America/Chicago;Houston|United States|America/Chicago;Austin|United States|America/Chicago;Denver|United States|America/Denver;Salt Lake City|United States|America/Denver;Phoenix|United States|America/Phoenix;Los Angeles|United States|America/Los_Angeles;San Francisco|United States|America/Los_Angeles;San Jose|United States|America/Los_Angeles;Seattle|United States|America/Los_Angeles;Portland|United States|America/Los_Angeles;Las Vegas|United States|America/Los_Angeles;Anchorage|United States|America/Anchorage;Honolulu|United States|Pacific/Honolulu;Toronto|Canada|America/Toronto;Montreal|Canada|America/Toronto;Ottawa|Canada|America/Toronto;Vancouver|Canada|America/Vancouver;Calgary|Canada|America/Edmonton;Edmonton|Canada|America/Edmonton;Winnipeg|Canada|America/Winnipeg;Halifax|Canada|America/Halifax;St. John's|Canada|America/St_Johns;Mexico City|Mexico|America/Mexico_City;Guadalajara|Mexico|America/Mexico_City;Monterrey|Mexico|America/Monterrey;Cancún|Mexico|America/Cancun;Tijuana|Mexico|America/Tijuana;Guatemala City|Guatemala|America/Guatemala;San Salvador|El Salvador|America/El_Salvador;San José|Costa Rica|America/Costa_Rica;Panama City|Panama|America/Panama;Havana|Cuba|America/Havana;San Juan|Puerto Rico|America/Puerto_Rico;Kingston|Jamaica|America/Jamaica;Santo Domingo|Dominican Republic|America/Santo_Domingo;Port of Spain|Trinidad and Tobago|America/Port_of_Spain;Bogotá|Colombia|America/Bogota;Medellín|Colombia|America/Bogota;Lima|Peru|America/Lima;Quito|Ecuador|America/Guayaquil;Caracas|Venezuela|America/Caracas;Santiago|Chile|America/Santiago;Buenos Aires|Argentina|America/Argentina/Buenos_Aires;Montevideo|Uruguay|America/Montevideo;Asunción|Paraguay|America/Asuncion;La Paz|Bolivia|America/La_Paz;São Paulo|Brazil|America/Sao_Paulo;Rio de Janeiro|Brazil|America/Sao_Paulo;Brasília|Brazil|America/Sao_Paulo;Manaus|Brazil|America/Manaus;Georgetown|Guyana|America/Guyana;Sydney|Australia|Australia/Sydney;Melbourne|Australia|Australia/Melbourne;Brisbane|Australia|Australia/Brisbane;Perth|Australia|Australia/Perth;Adelaide|Australia|Australia/Adelaide;Darwin|Australia|Australia/Darwin;Hobart|Australia|Australia/Hobart;Canberra|Australia|Australia/Sydney;Auckland|New Zealand|Pacific/Auckland;Wellington|New Zealand|Pacific/Auckland;Christchurch|New Zealand|Pacific/Auckland;Suva|Fiji|Pacific/Fiji;Port Moresby|Papua New Guinea|Pacific/Port_Moresby`;
+
 const tzOk=tz=>{try{new Intl.DateTimeFormat("en",{timeZone:tz});return true}catch(e){return false}};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const CITIES=CITY_TXT.split(";").map(r=>{const[n,c,tz]=r.split("|");return{n,c,tz}}).filter(x=>tzOk(x.tz));
+let allZones=[];try{allZones=Intl.supportedValuesOf("timeZone")}catch(e){}
+{const have=new Set(CITIES.map(x=>x.tz));
+ for(const z of allZones){if(have.has(z)||!z.includes("/"))continue;const seg=z.split("/");
+   const REG={America:"Americas",Indian:"Indian Ocean",Atlantic:"Atlantic Ocean",Pacific:"Pacific Ocean",Arctic:"Arctic",Antarctica:"Antarctica"};
+   CITIES.push({n:seg[seg.length-1].replace(/_/g," "),c:REG[seg[0]]||seg[0],tz:z,extra:1})}}
+for(const c of CITIES)c.k=norm(c.n+" "+c.c);
+
+/* state */
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(S&&(!S.herTz||!tzOk(S.herTz)||!Array.isArray(S.blocks)))S=null;
+if(S&&!S.city)S.city=S.herTz.split("/").pop().replace(/_/g," ");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fresh=(city,tz,preset)=>({name:"Mum",city,herTz:tz,youTz:youTzDefault,wake:"07:00",sleep:"23:30",ws:"09:00",we:"17:00",wkd:true,preset,blocks:structuredClone(PRESETS[preset].blocks)});
+
+/* time helpers */
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+(m||0)};
 const fmts={};
 function parts(d,tz){
   const f=fmts[tz]||(fmts[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",weekday:"short",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}));
@@ -129,44 +201,96 @@ const df=(d,tz)=>d.toLocaleDateString("en-US",{timeZone:tz,weekday:"short"});
 const gapTxt=g=>{const a=Math.abs(g);return`${Math.floor(a/60)}h${a%60?" "+a%60+"m":""}`};
 const dur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)}h ${m%60?m%60+"m":""}`.trim()};
 const ANS={good:"Yes, call now",ok:"Okay, but she might be busy",no:"Not now"};
+const cityName=tz=>tz.split("/").pop().replace(/_/g," ");
 
+/* ---------- setup ---------- */
+let pick={city:null,tz:null,preset:null};
+function showSetup(prefill){
+  pick=prefill&&S?{city:S.city,tz:S.herTz,preset:S.preset||null}:{city:null,tz:null,preset:null};
+  $("app").hidden=true;$("setup").hidden=false;
+  $("youNote").textContent=`We'll compare with your time zone: ${cityName(S?S.youTz:youTzDefault)}. You can change it later.`;
+  $("presets").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" class="preset" data-p="${k}" aria-pressed="false"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("");
+  $("citySearch").value="";$("cityList").innerHTML="";
+  syncSetup();window.scrollTo(0,0);
+  if(!pick.tz)$("citySearch").focus();
+}
+function syncSetup(){
+  const has=!!pick.tz;
+  $("pickBox").hidden=has;$("picked").hidden=!has;
+  if(has){$("pickedName").textContent=pick.city;$("pickedTime").textContent=`· it's ${tf(new Date(),pick.tz)} there`}
+  for(const b of $("presets").querySelectorAll(".preset"))b.setAttribute("aria-pressed",b.dataset.p===pick.preset);
+  $("go").disabled=!(pick.tz&&pick.preset);
+}
+function search(q){
+  q=norm(q.trim());if(!q){$("cityList").innerHTML="";return}
+  const scored=[];
+  for(const c of CITIES){const n=norm(c.n),co=norm(c.c);let s=-1;
+    if(n===q)s=0;else if(co===q&&!c.extra)s=1;else if(n.startsWith(q))s=2;else if(n.includes(q))s=3;else if(co.startsWith(q))s=4;else if(c.k.includes(q))s=5;
+    if(s>=0)scored.push([s+(c.extra?0.5:0),c])}
+  scored.sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n));
+  const now=new Date();
+  $("cityList").innerHTML=scored.length?scored.slice(0,8).map(([,c],i)=>`<li><button type="button" data-i="${CITIES.indexOf(c)}"><span><b>${esc(c.n)}</b>, ${esc(c.c)}</span><span class="t">${esc(tf(now,c.tz))} ${esc(df(now,c.tz))}</span></button></li>`).join("")
+    :`<li class="sub">No match. Try a bigger city nearby.</li>`;
+}
+$("citySearch").addEventListener("input",e=>search(e.target.value));
+$("citySearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("cityList").querySelector("button");if(b){e.preventDefault();b.click()}}});
+$("cityList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=CITIES[+b.dataset.i];
+  pick.city=`${c.n}, ${c.c}`;pick.tz=c.tz;syncSetup();});
+$("changeCity").addEventListener("click",()=>{pick.tz=null;pick.city=null;syncSetup();$("citySearch").focus()});
+$("presets").addEventListener("click",e=>{const b=e.target.closest(".preset");if(!b)return;pick.preset=b.dataset.p;syncSetup()});
+$("go").addEventListener("click",()=>{
+  if(!(pick.tz&&pick.preset))return;
+  if(S){const keepBlocks=S.preset===pick.preset;S.city=pick.city;S.herTz=pick.tz;if(!keepBlocks){S.preset=pick.preset;S.blocks=structuredClone(PRESETS[pick.preset].blocks)}}
+  else S=fresh(pick.city,pick.tz,pick.preset);
+  save();showApp();
+});
+
+/* ---------- answer ---------- */
 function render(){
-  if(!tzOk(S.herTz)||!tzOk(S.youTz)){$("ans").textContent="Check the time zones in settings";return}
+  if(!S||$("app").hidden)return;
+  if(!tzOk(S.herTz)||!tzOk(S.youTz)){$("ans").textContent="Check your time zone in settings";return}
   const now=new Date();const h=her(now);const free=youFree(now);const n=S.name||"Mum";
   $("q").textContent=`Can I call ${n} right now?`;
   $("hero").className=h.st;$("ans").textContent=ANS[h.st];
   $("doing").textContent=`She's probably: ${h.label.toLowerCase()}.${free?"":" (You're marked busy right now.)"}`;
   $("herT").textContent=`${tf(now,S.herTz)} ${df(now,S.herTz)}`;$("youT").textContent=`${tf(now,S.youTz)} ${df(now,S.youTz)}`;
   const g=gapOf(now);$("gapT").textContent=g<0?`behind ${gapTxt(g)}`:gapTxt(g);
-  // 24h of 15-min slots
   const t0=new Date(Math.floor(now.getTime()/9e5)*9e5);const slots=[];
   for(let i=0;i<96;i++){const d=new Date(t0.getTime()+i*9e5);slots.push({d,st:her(d).st,free:youFree(d)})}
   const find=want=>{let a=-1;for(let i=0;i<96;i++){const ok=slots[i].free&&slots[i].st===want;if(ok&&a<0)a=i;if(!ok&&a>=0)return[a,i];}return a>=0?[a,96]:null};
   const w=find("good")||find("ok");
-  if(!w){$("win").textContent="No overlap in the next 24 hours";$("winSub").textContent="Try changing your free hours or her routine.";}
+  if(!w){$("win").textContent="No overlap in the next 24 hours";$("winSub").textContent="Try changing your free hours or her day.";}
   else{const s=slots[w[0]].d,e=new Date(t0.getTime()+w[1]*9e5);
     $("win").textContent=`${w[0]===0?"Now":tf(s,S.youTz)} to ${tf(e,S.youTz)} your time`;
     $("winSub").textContent=`That's ${tf(s,S.herTz)} to ${tf(e,S.herTz)} for her${w[0]?`, in ${dur(s-now)}`:""}.${slots[w[0]].st==="ok"?" No perfect slot today, so this one she might be busy.":""}`}
 }
-
 function form(){
-  for(const k of["name","herTz","youTz","wake","sleep","ws","we"])$(k).value=S[k];$("wkd").checked=S.wkd;
+  $("cityNow").textContent=S.city;
+  for(const k of["youTz","wake","sleep","ws","we"])$(k).value=S[k];$("wkd").checked=S.wkd;
   $("rows").innerHTML=S.blocks.map((b,i)=>`<div class="row">
    <input class="lab" id="b${i}l" aria-label="What she's doing" value="${esc(b[0])}">
    <input type="time" id="b${i}s" aria-label="From" value="${esc(b[1])}">
    <input type="time" id="b${i}e" aria-label="To" value="${esc(b[2])}">
    <select id="b${i}t" aria-label="Good time to call?">${[["good","Good time"],["ok","Might be busy"],["no","Don't call"]].map(([v,l])=>`<option value="${v}"${b[3]===v?" selected":""}>${l}</option>`).join("")}</select>
-   <button data-del="${i}" aria-label="Remove">✕</button></div>`).join("");
+   <button type="button" data-del="${i}" aria-label="Remove">✕</button></div>`).join("");
 }
+function showApp(){$("setup").hidden=true;$("app").hidden=false;$("set").open=false;form();render();window.scrollTo(0,0)}
+$("tzs").innerHTML=allZones.map(z=>`<option value="${esc(z)}">`).join("");
 $("set").addEventListener("input",e=>{const id=e.target.id;
-  if(id in S&&id!=="blocks"){S[id]=e.target.type==="checkbox"?e.target.checked:e.target.value}
+  if(["youTz","wake","sleep","ws","we","wkd"].includes(id)){S[id]=e.target.type==="checkbox"?e.target.checked:e.target.value}
   const m=id.match(/^b(\d+)([lset])$/);if(m){S.blocks[+m[1]]["lset".indexOf(m[2])]=e.target.value}
   if(/^(wake|sleep|ws|we)$|^b\d+[se]$/.test(id)&&!e.target.value)return;
   save();render()});
 $("set").addEventListener("click",e=>{const d=e.target.dataset.del;
-  if(d!==undefined){S.blocks.splice(+d,1)}else if(e.target.id==="add"){S.blocks.push(["New block","12:00","13:00","ok"])}else if(e.target.id==="reset"){S=structuredClone(DEF)}else return;
+  if(d!==undefined){S.blocks.splice(+d,1)}else if(e.target.id==="add"){S.blocks.push(["New block","12:00","13:00","ok"])}
+  else if(e.target.id==="restart"){try{localStorage.removeItem(KEY)}catch(_){}S=null;showSetup(false);return}
+  else return;
   save();form();render()});
-form();render();setInterval(render,30000);
+$("editTop").addEventListener("click",()=>{$("set").open=true;$("set").scrollIntoView({behavior:"smooth"})});
+$("changeSetup").addEventListener("click",()=>showSetup(true));
+
+if(S)showApp();else showSetup(false);
+setInterval(()=>{if(!$("app").hidden)render();else if(pick.tz)syncSetup()},30000);
 }
 </script>
 </body>
